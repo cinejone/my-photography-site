@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+/* ─── Design tokens ─────────────────────────────────────────── */
+:root {
+  --bg:      #fafaf8;   /* warm white                     */
+  --fg:      #1a1a1a;   /* near-black text                */
+  --muted:   #999999;   /* captions, secondary text       */
+  --accent:  #1a1a1a;   /* same as fg — keep it restrained */
+  --border:  #e8e8e4;   /* very subtle dividers           */
+  --gold:    #b8975a;   /* single warm accent only used sparingly */
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
+  --font-heading: var(--font-heading);
+  --font-body:    var(--font-body);
+}
+
+/* ─── Reset ─────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body), 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-heading), 'Georgia', serif;
+  font-weight: 300;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+}
+
+::selection {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* ─── Sandy/earthy grain texture ────────────────────────────────
+   mix-blend-mode: overlay blends the warm amber grain into the
+   dark background naturally — like light catching sand or wood.   */
+.grain {
+  position: relative;
+}
+.grain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url('/noise.svg');
+  background-repeat: repeat;
+  background-size: 256px 256px;
+  mix-blend-mode: overlay;
+  opacity: 0.9;
+  pointer-events: none;
+  z-index: 1;
+}
+/* Second layer: faint repeating diagonal streaks for a material feel */
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    -12deg,
+    transparent 0,
+    transparent 6px,
+    rgba(210, 170, 90, 0.022) 6px,
+    rgba(210, 170, 90, 0.022) 7px
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+.grain > * { position: relative; z-index: 2; }
+
+/* ─── Nav link ───────────────────────────────────────────────── */
+.nav-link {
+  position: relative;
+  color: var(--fg);
+  text-decoration: none;
+  letter-spacing: 0.1em;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  transition: opacity 0.2s ease;
+  opacity: 0.5;
+}
+.nav-link:hover { opacity: 1; }
+.nav-link.active { opacity: 1; }

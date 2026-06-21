@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run dev)",
+      "Bash(npm run *)",
+      "Bash(curl *)",
+      "Bash(pkill *)",
+      "Bash(sips *)",
+      "Bash(find *)",
+      "Bash(ls *)",
+      "Bash(ls)",
+      "Bash(mkdir *)",
+      "Bash(cp *)",
+      "Bash(mv *)",
+      "Bash(cat *)",
+      "Read",
+      "Write",
+      "Edit"
+    ]
+  }
+}
