@@ -64,7 +64,7 @@ export default function Nav() {
           <Link
             href="/"
             className={[
-              "font-[family-name:var(--font-heading)] text-sm tracking-[0.25em] uppercase hover:opacity-40 transition-opacity duration-200 whitespace-nowrap px-4",
+              "font-[family-name:var(--font-heading)] text-sm tracking-[0.3em] uppercase hover:opacity-40 transition-opacity duration-200 whitespace-nowrap px-6",
               col,
             ].join(" ")}
           >

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 
-export const metadata: Metadata = { title: "Gear" };
+export const metadata: Metadata = { title: "Gear — Danny Jones" };
 
 const GEAR: Record<string, { name: string; note: string; affiliateUrl: string }[]> = {
   Cameras: [
@@ -30,52 +31,75 @@ const GEAR: Record<string, { name: string; note: string; affiliateUrl: string }[
 
 export default function GearPage() {
   return (
-    <div className="max-w-5xl mx-auto px-6 pt-28 pb-32">
-
-      <div className="mb-16">
-        <p className="text-[#999] text-xs tracking-[0.3em] uppercase mb-4">What I shoot with</p>
-        <h1 className="font-[family-name:var(--font-heading)] text-5xl font-light text-[#1a1a1a]">
-          Gear List
+    <>
+      {/* ── Page header ──────────────────────────────────────────── */}
+      <div className="pt-36 pb-20 px-6 text-center border-b border-[#e8e8e4]">
+        <p className="text-[9px] tracking-[0.45em] uppercase text-[#bbb] mb-5">What I shoot with</p>
+        <h1
+          className="font-[family-name:var(--font-heading)] text-5xl md:text-6xl font-light text-[#1a1a1a]"
+          style={{ letterSpacing: "-0.01em" }}
+        >
+          Gear
         </h1>
-        <p className="text-[#999] text-sm mt-4 max-w-md leading-relaxed">
-          Links are affiliate links — they cost you nothing extra and help keep this site running.
+        <p className="text-[#aaa] text-sm mt-6 max-w-sm mx-auto leading-relaxed">
+          Links are affiliate — they cost you nothing extra and help keep this site running.
         </p>
       </div>
 
-      <div className="max-w-2xl space-y-16">
-        {Object.entries(GEAR).map(([category, items]) => (
-          <div key={category}>
-            <h2 className="font-[family-name:var(--font-heading)] text-xl text-[#1a1a1a] mb-6 pb-4 border-b border-[#e8e8e4]">
-              {category}
-            </h2>
-            <ul className="space-y-6">
-              {items.map((item) => (
-                <li key={item.name} className="flex items-start justify-between gap-6">
-                  <div>
+      {/* ── Field photo ──────────────────────────────────────────── */}
+      <div className="max-w-5xl mx-auto px-6 pt-16">
+        <div className="relative bg-[#f0f0ec] overflow-hidden" style={{ aspectRatio: "21/8" }}>
+          <Image
+            src="/photos/slideshow/IMG_5694.jpg"
+            alt="In the field"
+            fill
+            sizes="(max-width: 1280px) 100vw, 1280px"
+            className="object-cover object-center"
+            priority
+          />
+        </div>
+      </div>
+
+      {/* ── Gear list ────────────────────────────────────────────── */}
+      <div className="max-w-5xl mx-auto px-6 py-20 pb-32">
+        <div className="max-w-2xl mx-auto space-y-16">
+          {Object.entries(GEAR).map(([category, items]) => (
+            <div key={category}>
+              <h2
+                className="font-[family-name:var(--font-heading)] text-xl text-[#1a1a1a] mb-6 pb-4 border-b border-[#e8e8e4]"
+                style={{ letterSpacing: "-0.005em" }}
+              >
+                {category}
+              </h2>
+              <ul className="space-y-6">
+                {items.map((item) => (
+                  <li key={item.name} className="flex items-start justify-between gap-6">
+                    <div>
+                      <a
+                        href={item.affiliateUrl}
+                        target="_blank"
+                        rel="noopener noreferrer sponsored"
+                        className="text-[#1a1a1a] hover:opacity-40 transition-opacity text-sm"
+                      >
+                        {item.name}
+                      </a>
+                      <p className="text-[#bbb] text-xs mt-1">{item.note}</p>
+                    </div>
                     <a
                       href={item.affiliateUrl}
                       target="_blank"
                       rel="noopener noreferrer sponsored"
-                      className="text-[#1a1a1a] hover:opacity-50 transition-opacity text-sm"
+                      className="text-[#ccc] hover:text-[#1a1a1a] text-[9px] tracking-[0.25em] uppercase shrink-0 transition-colors"
                     >
-                      {item.name}
+                      Buy →
                     </a>
-                    <p className="text-[#999] text-xs mt-0.5">{item.note}</p>
-                  </div>
-                  <a
-                    href={item.affiliateUrl}
-                    target="_blank"
-                    rel="noopener noreferrer sponsored"
-                    className="text-[#999] hover:text-[#1a1a1a] text-xs tracking-widest uppercase shrink-0 transition-colors"
-                  >
-                    Buy →
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       </div>
-    </div>
+    </>
   );
 }

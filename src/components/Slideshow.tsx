@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
 type Slide = { src: string; aspect: string };
 
-const SLIDES: Slide[] = [
+export const SLIDES: Slide[] = [
   { src: "/photos/slideshow/P1056285.jpg", aspect: "16/9" },
   { src: "/photos/slideshow/P1056457.jpg", aspect: "4/5"  },
   { src: "/photos/slideshow/IMG_5694.jpg", aspect: "5/4"  },
@@ -20,10 +20,17 @@ const SLIDES: Slide[] = [
 const INTERVAL      = 10000;
 const FADE_DURATION = 700;
 
-export default function Slideshow({ dark = false }: { dark?: boolean }) {
-  const [current, setCurrent]       = useState(0);
-  const [progress, setProgress]     = useState(0);
-  const [lightbox, setLightbox]     = useState(false);
+type Props = {
+  dark?: boolean;
+  hideDots?: boolean;
+  onIndexChange?: (i: number) => void;
+  onGoTo?: (fn: (i: number) => void) => void;
+};
+
+export default function Slideshow({ dark = false, hideDots = false, onIndexChange, onGoTo }: Props) {
+  const [current, setCurrent]   = useState(0);
+  const [progress, setProgress] = useState(0);
+  const [lightbox, setLightbox] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const progressRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -55,13 +62,20 @@ export default function Slideshow({ dark = false }: { dark?: boolean }) {
     setProgress(0);
   }, []);
 
+  /* ── Expose goTo to parent ───────────────────────────────────── */
+  useEffect(() => {
+    onGoTo?.(goTo);
+  }, [onGoTo, goTo]);
+
+  /* ── Notify parent of index changes ─────────────────────────── */
+  useEffect(() => {
+    onIndexChange?.(current);
+  }, [current, onIndexChange]);
+
   const prev = () => goTo((current - 1 + SLIDES.length) % SLIDES.length);
   const next = () => goTo((current + 1) % SLIDES.length);
 
-  /* ── Click-zone handler on the stage ────────────────────────────
-     Left 33 %  → previous slide
-     Centre 34 % → open lightbox
-     Right 33 %  → next slide                                       */
+  /* ── Click-zone handler ──────────────────────────────────────── */
   const handleStageClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const { left, width } = e.currentTarget.getBoundingClientRect();
     const ratio = (e.clientX - left) / width;
@@ -101,7 +115,6 @@ export default function Slideshow({ dark = false }: { dark?: boolean }) {
             className={[
               "absolute z-10 top-[42%] -translate-y-1/2",
               "w-11 h-11 rounded-full flex items-center justify-center",
-              // Frosted glass bubble
               "bg-white/10 backdrop-blur-md border border-white/20",
               "opacity-30 hover:opacity-80 hover:bg-white/20",
               "transition-all duration-300",
@@ -160,20 +173,22 @@ export default function Slideshow({ dark = false }: { dark?: boolean }) {
           <div className={`h-full ${progressFg}`} style={{ width: `${progress}%`, transition: "none" }} />
         </div>
 
-        {/* ── Dot indicators ───────────────────────────────────── */}
-        <div className="flex items-center gap-2.5 mt-4">
-          {SLIDES.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => goTo(i)}
-              aria-label={`Go to slide ${i + 1}`}
-              className={[
-                "rounded-full transition-all duration-300",
-                i === current ? `w-5 h-1.5 ${dotActive}` : `w-1.5 h-1.5 ${dotInactive}`,
-              ].join(" ")}
-            />
-          ))}
-        </div>
+        {/* ── Dot indicators (hidden when parent takes over) ─────── */}
+        {!hideDots && (
+          <div className="flex items-center gap-2.5 mt-4">
+            {SLIDES.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => goTo(i)}
+                aria-label={`Go to slide ${i + 1}`}
+                className={[
+                  "rounded-full transition-all duration-300",
+                  i === current ? `w-5 h-1.5 ${dotActive}` : `w-1.5 h-1.5 ${dotInactive}`,
+                ].join(" ")}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       {/* ── Lightbox ─────────────────────────────────────────────── */}
@@ -182,7 +197,6 @@ export default function Slideshow({ dark = false }: { dark?: boolean }) {
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4"
           onClick={() => setLightbox(false)}
         >
-          {/* Close button */}
           <button
             className="absolute top-5 right-6 text-white/40 hover:text-white transition-colors duration-200 z-10"
             onClick={() => setLightbox(false)}
@@ -191,7 +205,6 @@ export default function Slideshow({ dark = false }: { dark?: boolean }) {
             <X size={24} strokeWidth={1.2} />
           </button>
 
-          {/* Image — stops click propagation so only the backdrop closes */}
           <div
             className="relative max-h-[90vh] max-w-[90vw]"
             style={{ aspectRatio: SLIDES[current].aspect }}
@@ -207,7 +220,6 @@ export default function Slideshow({ dark = false }: { dark?: boolean }) {
             />
           </div>
 
-          {/* Prev / next inside lightbox */}
           <button
             className="absolute left-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center bg-white/10 backdrop-blur-md border border-white/20 text-white opacity-50 hover:opacity-100 transition-opacity duration-200"
             onClick={(e) => { e.stopPropagation(); prev(); }}

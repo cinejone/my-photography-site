@@ -1,14 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256">
-  <filter id="sand" color-interpolation-filters="sRGB">
-    <!-- Fine sandy grain with slight directional bias -->
-    <feTurbulence type="fractalNoise" baseFrequency="0.62 0.44" numOctaves="8" seed="5" stitchTiles="stitch" result="grain"/>
-    <!-- Tint warm amber/gold into the grain -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512">
+  <filter id="dirt" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+    <!-- Base layer: coarse earth clumps, slight horizontal bias (soil settles in layers) -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.22 0.14" numOctaves="7" seed="11" stitchTiles="stitch" result="base"/>
     <feColorMatrix type="matrix"
-      values="1.4 0 0 0 0.08
-              0.9 0 0 0 0.04
+      values="2.4 0 0 0 0.10
+              1.5 0 0 0 0.04
+              0.5 0 0 0 0.01
+              0   0 0 0.85 0"
+      in="base" result="base_col"/>
+    <!-- Fine layer: surface grit and micro-detail -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.72 0.58" numOctaves="4" seed="29" stitchTiles="stitch" result="grit"/>
+    <feColorMatrix type="matrix"
+      values="1.6 0 0 0 0.05
+              1.0 0 0 0 0.02
               0.3 0 0 0 0.00
-              0   0 0 0 0.55"
-      in="grain"/>
+              0   0 0 0.55 0"
+      in="grit" result="grit_col"/>
+    <!-- Stack: fine grit over the coarse base -->
+    <feMerge>
+      <feMergeNode in="base_col"/>
+      <feMergeNode in="grit_col"/>
+    </feMerge>
   </filter>
-  <rect width="256" height="256" filter="url(#sand)"/>
+  <rect width="512" height="512" filter="url(#dirt)"/>
 </svg>
